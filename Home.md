@@ -1,0 +1,11 @@
+- Java Struts2 MVC framework:  Action classes handle requests sent from the client.  The execute() method returns a hardcoded string that determines which view is displayed next.  Value attributes in the view are mapped directly to model classes using interceptors.  I am also usually calling on the database layer from action classes.
+
+- Java Hibernate framework: Hibernate maps Java model classes directly to mySQL database entities and even includes its own querying syntax.  This is better than using JDBC API since if there is a change to the database structure, the Java code does not need to be altered, only the xml mappings need to be changed.  In this application I use DAO's responsible for database interactions for each model class, where a session and transaction is created for every database interaction.  Transactions are all-or-nothing, if something goes wrong the transaction is rolled back.
+
+- mySQL backend
+
+- Maven dependency management
+
+- Other: Struts2 and Hibernate do not integrate well.  Hibernate creates a SessionFactory object for each client using this application, which spawns a session and transaction every time a call to the database is needed.  The Struts2 action classes need to be made aware of SessionFactory in order to retrieve results from the data layer.  So the solution is to have a class implementing the ServletContextListener initialize the Hibernate SessionFactory when the application is deployed and run on the server.  The SessionFactory is stored in the application context so that it can be made available to any class in the application.  I have each Struts2 action class implement the ServletContextAware interface, which forces you to store a reference to the listener.  In the data access layer, we can simply retrieve the SessionFactory from the application context and store a reference to it in each DAO class. Now, the Struts2 action classes can succesfully retrieve data from the data layer. 
+
+Another possibility was using a struts-hibernate plugin that injects the sessionfactory into the data access layer using annotations.  But the plugin is from 2010 and doesn't seem to be compatible with the latest versions of struts2 and Hibernate.  
